@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>CMS Contract Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080B12;
+  --surface: #111621;
+  --surface-2: #1A2030;
+  --surface-3: #222A3A;
+  --border: #2A3348;
+  --text: #E4E9F2;
+  --text-dim: #6B7A96;
+  --blue: #4A90FF;
+  --blue-glow: rgba(74,144,255,0.2);
+  --green: #34D399;
+  --green-bg: rgba(52,211,153,0.1);
+  --green-border: rgba(52,211,153,0.3);
+  --amber: #FBBF24;
+  --amber-bg: rgba(251,191,36,0.1);
+  --amber-border: rgba(251,191,36,0.3);
+  --red: #F87171;
+  --red-bg: rgba(248,113,113,0.1);
+  --radius: 16px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100dvh;
+  -webkit-tap-highlight-color:transparent;
+  overflow-x:hidden;
+}
+
+/* ─── HEADER ─── */
+.header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(8,11,18,0.88);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+  padding:14px 20px;
+}
+.header-row{display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{
+  width:34px;height:34px;border-radius:10px;
+  background:linear-gradient(135deg,#4A90FF,#7C3AED);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:800;color:#fff;
+}
+.logo h1{font-size:17px;font-weight:700;letter-spacing:-0.3px}
+.logo .sub{font-size:11px;color:var(--text-dim);font-weight:400;margin-top:1px}
+.conn-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:#555;
+  transition:background 0.3s;
+}
+.conn-dot.live{background:var(--green);box-shadow:0 0 8px rgba(52,211,153,0.5)}
+.conn-dot.error{background:var(--red)}
+.header-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{
+  width:36px;height:36px;border-radius:10px;
+  background:var(--surface-2);border:1px solid var(--border);
+  color:var(--text-dim);font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all 0.15s;
+}
+.icon-btn:active{transform:scale(0.92);background:var(--surface-3)}
+
+/* ─── SETUP PANEL ─── */
+.setup-panel{
+  margin:16px 20px;padding:20px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+}
+.setup-panel h2{font-size:15px;font-weight:600;margin-bottom:12px}
+.setup-panel p{font-size:12px;color:var(--text-dim);margin-bottom:14px;line-height:1.5}
+.api-input-row{display:flex;gap:8px}
+.api-input{
+  flex:1;padding:12px 14px;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:12px;
+  color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:12px;
+  outline:none;
+}
+.api-input:focus{border-color:var(--blue)}
+.api-input::placeholder{color:var(--text-dim)}
+.connect-btn{
+  padding:12px 20px;border:none;border-radius:12px;
+  background:var(--blue);color:#fff;
+  font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;
+  cursor:pointer;white-space:nowrap;
+}
+.connect-btn:active{opacity:0.85}
+.setup-panel.connected{
+  border-color:var(--green-border);background:var(--green-bg);
+}
+.setup-panel.connected h2{color:var(--green)}
+
+/* ─── STATS ─── */
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:10px;padding:12px 20px;
+}
+.stat{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:14px 12px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.stat::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  border-radius:14px 14px 0 0;
+}
+.stat.t-blue::before{background:var(--blue)}
+.stat.t-green::before{background:var(--green)}
+.stat.t-amber::before{background:var(--amber)}
+.stat .num{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:24px;font-weight:700;
+}
+.stat.t-blue .num{color:var(--blue)}
+.stat.t-green .num{color:var(--green)}
+.stat.t-amber .num{color:var(--amber)}
+.stat .lbl{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.8px;margin-top:2px}
+
+/* ─── SCAN SECTION ─── */
+.content{padding:0 20px 130px}
+.sec-title{
+  font-size:11px;font-weight:600;color:var(--text-dim);
+  text-transform:uppercase;letter-spacing:1.2px;
+  margin:20px 0 12px;
+}
+.scan-btn{
+  width:100%;padding:18px;
+  background:linear-gradient(135deg,#4A90FF 0%,#6C5CE7 100%);
+  border:none;border-radius:var(--radius);
+  color:#fff;font-family:'Outfit',sans-serif;
+  font-size:16px;font-weight:700;letter-spacing:0.2px;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 6px 28px var(--blue-glow);
+  transition:transform 0.12s;
+  position:relative;overflow:hidden;
+}
+.scan-btn:active{transform:scale(0.97)}
+.scan-btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.08),transparent);
+  animation:shimmer 3s infinite;
+}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+.manual-row{display:flex;gap:10px;margin-top:10px}
+.manual-input{
+  flex:1;padding:14px 16px;
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:14px;
+  outline:none;
+}
+.manual-input:focus{border-color:var(--blue)}
+.manual-input::placeholder{color:var(--text-dim)}
+.manual-btn{
+  padding:14px 18px;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:14px;
+  color:var(--blue);font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;
+  cursor:pointer;
+}
+
+/* ─── RECENT SCANS ─── */
+.recent-list{display:flex;flex-direction:column;gap:8px}
+.scan-result{
+  padding:14px 16px;border-radius:14px;
+  display:flex;align-items:center;gap:12px;
+  animation:fadeIn 0.3s ease;
+}
+.scan-result.success{background:var(--green-bg);border:1px solid var(--green-border)}
+.scan-result.fail{background:var(--red-bg);border:1px solid rgba(248,113,113,0.3)}
+.scan-result .icon{font-size:20px}
+.scan-result .info{flex:1;min-width:0}
+.scan-result .contract-id{
+  font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;
+}
+.scan-result .detail{font-size:11px;color:var(--text-dim);margin-top:2px}
+.scan-result .time{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── CONTRACT LIST ─── */
+.tabs{
+  display:flex;gap:4px;background:var(--surface);
+  border-radius:14px;padding:4px;margin-bottom:12px;
+}
+.tab{
+  flex:1;padding:10px;border:none;border-radius:12px;
+  background:transparent;color:var(--text-dim);
+  font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;
+  cursor:pointer;transition:all 0.2s;
+}
+.tab.active{background:var(--surface-3);color:var(--text)}
+.contract-list{display:flex;flex-direction:column;gap:6px}
+.c-item{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.c-item .left{flex:1;min-width:0}
+.c-item .cno{
+  font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;
+}
+.c-item .cmeta{
+  font-size:11px;color:var(--text-dim);margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.badge{
+  font-size:10px;font-weight:600;padding:4px 10px;border-radius:20px;white-space:nowrap;
+}
+.badge.done{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.badge.pending{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border)}
+.empty{text-align:center;padding:40px 20px;color:var(--text-dim)}
+.empty p{font-size:13px;margin-top:8px}
+
+/* ─── CAMERA MODAL ─── */
+.camera-modal{
+  display:none;position:fixed;inset:0;z-index:100;
+  background:var(--bg);flex-direction:column;
+}
+.camera-modal.active{display:flex}
+.cam-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px;background:rgba(8,11,18,0.92);backdrop-filter:blur(16px);
+}
+.cam-header h2{font-size:15px;font-weight:600}
+.cam-close{
+  width:36px;height:36px;background:var(--surface-2);
+  border:1px solid var(--border);border-radius:10px;
+  color:var(--text);font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.cam-view{flex:1;position:relative;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center}
+.cam-view video{width:100%;height:100%;object-fit:cover}
+.scan-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.scan-frame{
+  width:88%;max-width:360px;height:70px;
+  border:2px solid rgba(74,144,255,0.6);border-radius:12px;
+  position:relative;
+  box-shadow:0 0 0 9999px rgba(0,0,0,0.55);
+}
+.scan-frame::after{
+  content:'Align contract number in this area';
+  position:absolute;bottom:-30px;left:0;right:0;
+  text-align:center;font-size:12px;color:rgba(255,255,255,0.6);
+  font-family:'Outfit',sans-serif;
+}
+.scan-line{
+  position:absolute;left:8px;right:8px;height:2px;
+  background:linear-gradient(90deg,transparent,#4A90FF,transparent);
+  animation:scanMove 2s ease-in-out infinite;
+}
+@keyframes scanMove{0%,100%{top:6px}50%{top:calc(100% - 8px)}}
+.cam-actions{padding:16px 20px;background:rgba(8,11,18,0.95);display:flex;gap:10px}
+.capture-btn{
+  flex:1;padding:16px;
+  background:linear-gradient(135deg,#4A90FF,#6C5CE7);
+  border:none;border-radius:14px;
+  color:#fff;font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+
+/* ─── PROCESSING ─── */
+.processing{
+  display:none;position:fixed;inset:0;z-index:300;
+  background:rgba(8,11,18,0.92);backdrop-filter:blur(10px);
+  flex-direction:column;align-items:center;justify-content:center;gap:16px;
+}
+.processing.active{display:flex}
+.spinner{
+  width:44px;height:44px;
+  border:3px solid var(--border);border-top-color:var(--blue);
+  border-radius:50%;animation:spin 0.7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.processing .msg{font-size:14px;color:var(--text-dim)}
+
+/* ─── TOAST ─── */
+.toast{
+  display:none;position:fixed;bottom:90px;left:16px;right:16px;z-index:200;
+  padding:14px 18px;border-radius:14px;font-size:13px;font-weight:500;
+  animation:slideUp 0.25s ease;
+}
+.toast.active{display:block}
+.toast.success{background:var(--green-bg);border:1px solid var(--green-border);color:var(--green)}
+.toast.error{background:var(--red-bg);border:1px solid rgba(248,113,113,0.3);color:var(--red)}
+.toast.warning{background:var(--amber-bg);border:1px solid var(--amber-border);color:var(--amber)}
+@keyframes slideUp{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+#ocrCanvas{display:none}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-row">
+    <div class="logo">
+      <div class="logo-mark">C</div>
+      <div>
+        <h1>CMS Tracker</h1>
+        <div class="sub">Hard Copy Submission &bull; <span id="connStatus">Offline</span></div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="conn-dot" id="connDot"></div>
+      <button class="icon-btn" onclick="toggleSetup()" title="Settings">&#9881;</button>
+      <button class="icon-btn" onclick="refreshData()" title="Refresh">&#8635;</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETUP PANEL -->
+<div class="setup-panel" id="setupPanel">
+  <h2>&#128279; Connect to Google Sheet</h2>
+  <p>Paste your Google Apps Script Web App URL below. This connects the app to your live contract data.</p>
+  <div class="api-input-row">
+    <input class="api-input" id="apiUrl" placeholder="https://script.google.com/macros/s/..." value="">
+    <button class="connect-btn" onclick="connectAPI()">Connect</button>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat t-blue"><div class="num" id="sTotal">-</div><div class="lbl">Total</div></div>
+  <div class="stat t-green"><div class="num" id="sReceived">-</div><div class="lbl">Received</div></div>
+  <div class="stat t-amber"><div class="num" id="sPending">-</div><div class="lbl">Pending</div></div>
+</div>
+
+<div class="content">
+
+  <!-- SCAN -->
+  <div class="sec-title">Scan Contract</div>
+  <button class="scan-btn" onclick="openCamera()">
+    <span style="font-size:20px">&#128247;</span>
+    Scan Contract Number
+  </button>
+  <div class="manual-row">
+    <input class="manual-input" id="manualInput" placeholder="Or type contract no..." autocomplete="off">
+    <button class="manual-btn" onclick="manualSearch()">Search</button>
+  </div>
+
+  <!-- RECENT SCANS -->
+  <div class="sec-title">Recent Scans</div>
+  <div class="recent-list" id="recentList">
+    <div class="empty"><p>Scan a contract to see results here</p></div>
+  </div>
+
+  <!-- CONTRACT LIST -->
+  <div class="sec-title" style="display:flex;justify-content:space-between;align-items:center">
+    <span>All Contracts</span>
+    <span style="font-size:11px;color:var(--text-dim)" id="listCount"></span>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('all',this)">All</button>
+    <button class="tab" onclick="switchTab('received',this)">Received</button>
+    <button class="tab" onclick="switchTab('pending',this)">Pending</button>
+  </div>
+  <div class="contract-list" id="contractList">
+    <div class="empty"><p>Connect to Google Sheet to load contracts</p></div>
+  </div>
+</div>
+
+<!-- CAMERA MODAL -->
+<div class="camera-modal" id="cameraModal">
+  <div class="cam-header">
+    <h2>&#128247; Scan Contract No.</h2>
+    <button class="cam-close" onclick="closeCamera()">&#10005;</button>
+  </div>
+  <div class="cam-view">
+    <video id="cameraVideo" autoplay playsinline></video>
+    <div class="scan-overlay"><div class="scan-frame"><div class="scan-line"></div></div></div>
+  </div>
+  <div class="cam-actions">
+    <button class="capture-btn" onclick="captureAndOCR()">&#9889; Capture &amp; Read</button>
+  </div>
+</div>
+
+<!-- PROCESSING -->
+<div class="processing" id="processing">
+  <div class="spinner"></div>
+  <div class="msg" id="procMsg">Loading...</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+<canvas id="ocrCanvas"></canvas>
+
+<!-- LIBS -->
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<script>
+// ===================== STATE =====================
+let API_URL = '';
+let contracts = [];
+let recentScans = [];
+let currentTab = 'all';
+let cameraStream = null;
+
+// ===================== INIT =====================
+(function init() {
+  const saved = localStorage.getItem('cms_api_url');
+  if (saved) {
+    API_URL = saved;
+    document.getElementById('apiUrl').value = saved;
+    document.getElementById('setupPanel').style.display = 'none';
+    setConnStatus('connecting');
+    refreshData();
+  }
+})();
+
+// ===================== API CONNECTION =====================
+async function connectAPI() {
+  const url = document.getElementById('apiUrl').value.trim();
+  if (!url || !url.startsWith('https://script.google.com')) {
+    showToast('Please enter a valid Google Apps Script URL', 'error');
+    return;
+  }
+  API_URL = url;
+  localStorage.setItem('cms_api_url', url);
+  setConnStatus('connecting');
+  showProc('Connecting to Google Sheet...');
+
+  try {
+    const resp = await fetch(API_URL + '?action=getAll');
+    const data = await resp.json();
+    hideProc();
+
+    if (data.success) {
+      contracts = data.contracts || [];
+      setConnStatus('live');
+      document.getElementById('setupPanel').classList.add('connected');
+      document.getElementById('setupPanel').querySelector('h2').textContent = '&#10003; Connected';
+      setTimeout(() => { document.getElementById('setupPanel').style.display = 'none'; }, 1500);
+      updateStats();
+      renderList();
+      showToast('Connected! Loaded ' + contracts.length + ' contracts', 'success');
+    } else {
+      setConnStatus('error');
+      showToast('Error: ' + (data.error || 'Unknown'), 'error');
+    }
+  } catch (err) {
+    hideProc();
+    setConnStatus('error');
+    showToast('Connection failed. Check URL and try again.', 'error');
+  }
+}
+
+async function refreshData() {
+  if (!API_URL) return;
+  setConnStatus('connecting');
+  try {
+    const resp = await fetch(API_URL + '?action=getAll');
+    const data = await resp.json();
+    if (data.success) {
+      contracts = data.contracts || [];
+      setConnStatus('live');
+      updateStats();
+      renderList();
+    } else {
+      setConnStatus('error');
+    }
+  } catch (err) {
+    setConnStatus('error');
+    showToast('Refresh failed. Check connection.', 'error');
+  }
+}
+
+function setConnStatus(state) {
+  const dot = document.getElementById('connDot');
+  const label = document.getElementById('connStatus');
+  dot.className = 'conn-dot';
+  if (state === 'live')       { dot.classList.add('live'); label.textContent = 'Live'; }
+  else if (state === 'error') { dot.classList.add('error'); label.textContent = 'Disconnected'; }
+  else                        { label.textContent = 'Connecting...'; }
+}
+
+function toggleSetup() {
+  const p = document.getElementById('setupPanel');
+  p.style.display = p.style.display === 'none' ? 'block' : 'none';
+}
+
+// ===================== CAMERA / OCR =====================
+async function openCamera() {
+  if (!API_URL) { showToast('Connect to Google Sheet first', 'warning'); return; }
+  document.getElementById('cameraModal').classList.add('active');
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode:'environment', width:{ideal:1920}, height:{ideal:1080} }
+    });
+    document.getElementById('cameraVideo').srcObject = cameraStream;
+  } catch(e) {
+    showToast('Camera access denied. Use manual input.', 'error');
+    closeCamera();
+  }
+}
+
+function closeCamera() {
+  document.getElementById('cameraModal').classList.remove('active');
+  if (cameraStream) { cameraStream.getTracks().forEach(t=>t.stop()); cameraStream=null; }
+}
+
+async function captureAndOCR() {
+  const video = document.getElementById('cameraVideo');
+  const canvas = document.getElementById('ocrCanvas');
+  const ctx = canvas.getContext('2d');
+  const vw = video.videoWidth, vh = video.videoHeight;
+  const cropH = Math.round(vh*0.15);
+  const cropY = Math.round((vh-cropH)/2);
+  canvas.width = vw; canvas.height = cropH;
+  ctx.drawImage(video,0,cropY,vw,cropH,0,0,vw,cropH);
+
+  // Enhance image
+  const imgData = ctx.getImageData(0,0,vw,cropH);
+  const d = imgData.data;
+  for(let i=0;i<d.length;i+=4){
+    const g = d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114;
+    d[i]=d[i+1]=d[i+2]= g>128?255:0;
+  }
+  ctx.putImageData(imgData,0,0);
+
+  closeCamera();
+  showProc('Reading text with OCR...');
+  try {
+    const result = await Tesseract.recognize(canvas,'eng',{
+      logger: m => {
+        if(m.status==='recognizing text')
+          document.getElementById('procMsg').textContent = 'Reading... '+Math.round((m.progress||0)*100)+'%';
+      }
+    });
+    const text = result.data.text.trim();
+    hideProc();
+    if(!text){ showToast('Could not read text. Try again.','warning'); return; }
+
+    const extracted = extractContractNo(text);
+    if(extracted){ searchAndUpdate(extracted); }
+    else {
+      const edited = prompt('OCR read: "'+text+'"\n\nEdit if needed, or OK to search:');
+      if(edited!==null && edited.trim()) searchAndUpdate(edited.trim());
+    }
+  } catch(e) {
+    hideProc(); showToast('OCR failed: '+e.message,'error');
+  }
+}
+
+function extractContractNo(text) {
+  const cleaned = text.replace(/[\n\r]/g,' ').replace(/\s+/g,' ').trim().toUpperCase();
+  // Match against known contracts
+  for(const c of contracts) {
+    if(c.contractNo && cleaned.includes(c.contractNo.toUpperCase())) return c.contractNo;
+  }
+  // Pattern match: 8-digit number (like 40015405)
+  const m8 = cleaned.match(/\d{8}/);
+  if(m8) return m8[0];
+  // Any 5+ digit number
+  const m5 = cleaned.match(/\d{5,}/);
+  if(m5) return m5[0];
+  // Alphanumeric patterns
+  const mAlpha = cleaned.match(/[A-Z0-9]{2,}-[A-Z0-9]{2,}/);
+  if(mAlpha) return mAlpha[0];
+  return null;
+}
+
+// ===================== SEARCH & UPDATE =====================
+async function searchAndUpdate(query) {
+  if(!API_URL){ showToast('Connect to Google Sheet first','warning'); return; }
+
+  const q = String(query).trim();
+  showProc('Searching for '+q+'...');
+
+  try {
+    // Search in Google Sheet
+    const resp = await fetch(API_URL+'?action=search&q='+encodeURIComponent(q));
+    const data = await resp.json();
+
+    if(data.success && data.found) {
+      // Update status
+      const today = new Date();
+      const dateStr = today.getFullYear()+'-'+
+        String(today.getMonth()+1).padStart(2,'0')+'-'+
+        String(today.getDate()).padStart(2,'0');
+
+      document.getElementById('procMsg').textContent = 'Updating status...';
+
+      const updateResp = await fetch(API_URL,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          action:'updateStatus',
+          contractNo: data.contract.contractNo,
+          receivedDate: dateStr
+        })
+      });
+      const updateData = await updateResp.json();
+      hideProc();
+
+      if(updateData.success && updateData.updated) {
+        addRecentScan(data.contract.contractNo, data.contract.dsm, data.contract.outletName, true);
+        showToast('Contract '+data.contract.contractNo+' marked as Received','success');
+        refreshData(); // Reload list
+      } else {
+        showToast('Search found but update failed','error');
+      }
+    } else {
+      hideProc();
+      addRecentScan(q, '', 'Not Existing in the Shared File', false);
+      showToast('"'+q+'" \u2014 Not Existing in the Shared File','error');
+    }
+  } catch(e) {
+    hideProc();
+    showToast('Error: '+e.message,'error');
+  }
+}
+
+function manualSearch() {
+  const input = document.getElementById('manualInput');
+  const v = input.value.trim();
+  if(!v) return;
+  searchAndUpdate(v);
+  input.value = '';
+}
+
+document.getElementById('manualInput').addEventListener('keydown', e => {
+  if(e.key==='Enter') manualSearch();
+});
+
+// ===================== RECENT SCANS =====================
+function addRecentScan(contractNo, dsm, detail, success) {
+  const now = new Date();
+  const time = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  recentScans.unshift({ contractNo, dsm, detail, success, time });
+  if(recentScans.length > 20) recentScans.pop();
+  renderRecent();
+}
+
+function renderRecent() {
+  const el = document.getElementById('recentList');
+  if(recentScans.length === 0) {
+    el.innerHTML = '<div class="empty"><p>Scan a contract to see results here</p></div>';
+    return;
+  }
+  el.innerHTML = recentScans.map(s =>
+    '<div class="scan-result '+(s.success?'success':'fail')+'">' +
+      '<div class="icon">'+(s.success?'&#10003;':'&#10007;')+'</div>' +
+      '<div class="info">' +
+        '<div class="contract-id">'+esc(s.contractNo)+'</div>' +
+        '<div class="detail">'+esc(s.detail || s.dsm)+'</div>' +
+      '</div>' +
+      '<div class="time">'+s.time+'</div>' +
+    '</div>'
+  ).join('');
+}
+
+// ===================== CONTRACT LIST =====================
+function updateStats() {
+  const total = contracts.length;
+  const received = contracts.filter(c => c.sfaReceivedDate).length;
+  document.getElementById('sTotal').textContent = total;
+  document.getElementById('sReceived').textContent = received;
+  document.getElementById('sPending').textContent = total - received;
+}
+
+function renderList() {
+  const el = document.getElementById('contractList');
+  let list = contracts;
+  if(currentTab==='received') list = contracts.filter(c=>c.sfaReceivedDate);
+  else if(currentTab==='pending') list = contracts.filter(c=>!c.sfaReceivedDate);
+
+  document.getElementById('listCount').textContent = list.length+' shown';
+
+  if(list.length===0){
+    el.innerHTML = '<div class="empty"><p>No contracts in this view</p></div>';
+    return;
+  }
+  el.innerHTML = list.map(c => {
+    const isRec = !!c.sfaReceivedDate;
+    return '<div class="c-item">' +
+      '<div class="left">' +
+        '<div class="cno">'+esc(c.contractNo)+'</div>' +
+        '<div class="cmeta">'+esc(c.dsm)+(c.outletName?' &bull; '+esc(c.outletName):'')+'</div>' +
+      '</div>' +
+      '<span class="badge '+(isRec?'done':'pending')+'">'+
+        (isRec?'&#10003; '+c.sfaReceivedDate:'Pending')+
+      '</span>' +
+    '</div>';
+  }).join('');
+}
+
+function switchTab(tab, el) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+
+// ===================== HELPERS =====================
+function showProc(t){ document.getElementById('procMsg').textContent=t; document.getElementById('processing').classList.add('active'); }
+function hideProc(){ document.getElementById('processing').classList.remove('active'); }
+function showToast(msg,type){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast active '+(type||'success');
+  setTimeout(()=>t.classList.remove('active'),3500);
+}
+function esc(s){ const d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+</script>
+</body>
+</html>
